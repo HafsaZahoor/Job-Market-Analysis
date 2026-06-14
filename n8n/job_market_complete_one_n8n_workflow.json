@@ -1,0 +1,215 @@
+{
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Job Market Analytics - Complete One Workflow Email Fixed",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            }
+          ]
+        }
+      },
+      "id": "schedule_complete",
+      "name": "Schedule Every 12 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual_complete",
+      "name": "Manual Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:5000/api/scraper/run",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "source",
+              "value": "rozee"
+            },
+            {
+              "name": "min_records",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "id": "run_scraper",
+      "name": "1 Run Rozee Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        440,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:5000/api/etl/run"
+      },
+      "id": "run_etl",
+      "name": "2 Run ETL Pipeline",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        700,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://api:5000/api/dashboard/summary"
+      },
+      "id": "summary",
+      "name": "3 Get Dashboard Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://api:5000/api/deadline-alerts"
+      },
+      "id": "deadline",
+      "name": "4 Get Deadline Alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        960,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "hafsazahoor63@gmail.com",
+        "toEmail": "hafsazahoor019@gmail.com",
+        "subject": "Job Market Analytics - Daily Dashboard Summary",
+        "text": "=Hello,\n\nThe Job Market Analytics workflow has completed successfully.\n\nDashboard Summary:\n\nTotal Jobs: {{$json[\"total_jobs\"]}}\nTotal Companies: {{$json[\"total_companies\"]}}\nRemote Jobs: {{$json[\"remote_jobs\"]}}\nJobs Near Deadline: {{$json[\"near_deadline_jobs\"]}}\nAverage Salary: {{$json[\"avg_salary\"]}}\n\nSteps completed:\n1. Rozee scraper executed\n2. ETL pipeline completed\n3. Dashboard summary fetched\n4. Deadline alerts checked\n\nDashboard Link:\nhttp://localhost:5000\n\nRegards,\nJob Market Analytics Automation"
+      },
+      "id": "email_summary",
+      "name": "5 Send Summary Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "hafsazahoor63@gmail.com",
+        "toEmail": "hafsazahoor019@gmail.com",
+        "subject": "=Job Deadline Reminder: {{$json[\"job_title\"]}}",
+        "text": "=Hello,\n\nThe following job application is close to its deadline:\n\nJob Title: {{$json[\"job_title\"]}}\nCompany: {{$json[\"company_name\"]}}\nDeadline: {{$json[\"application_deadline\"]}}\nJob Link: {{$json[\"job_url\"]}}\n\nPlease review and apply before the deadline.\n\nRegards,\nJob Market Analytics Automation"
+      },
+      "id": "email_deadline",
+      "name": "6 Send Deadline Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Every 12 Hours": {
+      "main": [
+        [
+          {
+            "node": "1 Run Rozee Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Run": {
+      "main": [
+        [
+          {
+            "node": "1 Run Rozee Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1 Run Rozee Scraper": {
+      "main": [
+        [
+          {
+            "node": "2 Run ETL Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 Run ETL Pipeline": {
+      "main": [
+        [
+          {
+            "node": "3 Get Dashboard Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "4 Get Deadline Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3 Get Dashboard Summary": {
+      "main": [
+        [
+          {
+            "node": "5 Send Summary Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4 Get Deadline Alerts": {
+      "main": [
+        [
+          {
+            "node": "6 Send Deadline Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

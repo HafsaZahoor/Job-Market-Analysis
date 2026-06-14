@@ -1,0 +1,1 @@
+Import the separate .knwf file in KNIME 5.8 using File > Import KNIME Workflow. The workflow demonstrates CSV Reader -> String Cleaner -> Row Filter -> Duplicate Row Filter -> CSV Writer. Use data/raw/rozee_indeed_jobs_160.csv as the input dataset for this project.

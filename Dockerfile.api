@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+ENV PIP_DEFAULT_TIMEOUT=1000 \
+    PIP_RETRIES=10 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /project
+COPY requirements-api.txt .
+RUN python -m pip install --no-cache-dir --prefer-binary --timeout 1000 --retries 10 -r requirements-api.txt
+COPY . .
+EXPOSE 5000
+CMD ["gunicorn","-b","0.0.0.0:5000","api.app:app"]
